@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='mr-ai-mobile-v0-10-10';
+const CACHE='mr-ai-mobile-v0-10-11-logo1';
 const OWN_OLD_CACHES=['mr-ai-mobile-v0-10-2','mr-ai-mobile-v0-10-6','mr-ai-mobile-v0-10-7','mr-ai-mobile-v0-10-8','mr-ai-mobile-v0-10-9','mr-ai-v08-1-cache','mr-ai-v08-2-cache','mr-ai-v08-3-cache','mr-ai-v08-4-cache','mr-ai-v08-5-cache'];
 const CORE=['./','./index.html','./style.css','./app.js','./media-studio.js','./config.js','./ai-client.js','./manifest.webmanifest','./assets/mr-ai-logo.png','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
