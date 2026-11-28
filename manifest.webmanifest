@@ -1,12 +1,12 @@
 {
-  "name": "M.R AI",
+  "name": "M.R AI — Creative Studio",
   "short_name": "M.R AI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#061f29",
-  "theme_color": "#062d35",
-  "description": "M.R AI mobile-first internal update 0.10.11 — refreshed official branding",
+  "background_color": "#061326",
+  "theme_color": "#061326",
+  "description": "M.R AI version 0.10.13 — premium mobile interface and official branding",
   "icons": [
     {
       "src": "icons/icon-192.png",
