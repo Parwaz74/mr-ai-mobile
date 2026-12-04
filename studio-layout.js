@@ -1,41 +1,132 @@
-/* M.R AI — Separate Creative Studios UI */
+/* M.R AI Studio UI update — safe additive patch
+   Keeps existing element IDs, forms, event handlers, storage and media workflows intact. */
 (() => {
-'use strict';
-function init(){
- const studio=document.getElementById('studio'), wb=studio?.querySelector('.media-workbench');
- if(!studio||!wb||document.getElementById('studioWorkspace'))return;
- const css=document.createElement('style');
- css.textContent=`#studioWorkspace{margin-top:14px}#studioWorkspace .studio-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}#studioWorkspace .studio-switch{min-height:62px;padding:10px 6px;border:1px solid #2b6b8d;border-radius:14px;background:#102d4a;color:#eaf6ff;font-weight:750}#studioWorkspace .studio-switch[aria-selected=true]{background:linear-gradient(130deg,#23d8d2,#22aee5);color:#04192b;border-color:#74f3e9}#studioWorkspace .studio-page{display:none}#studioWorkspace .studio-page.active{display:block}#studioWorkspace .studio-page>h3{margin:8px 2px 12px;color:#f0d18a}#studioWorkspace .studio-actions{display:flex;justify-content:flex-end;margin:8px 0}.clear-studio{border:1px solid #a86e69;background:#472b35;color:#fff;border-radius:10px;padding:10px 13px;min-height:42px}#studioWorkspace .studio-help{padding:11px 13px;border:1px solid #31566b;border-radius:12px;background:#071c2d;color:#c5d7e9;font-size:13px;line-height:1.8}#studioWorkspace #mediaSubject{min-height:125px;font-size:16px}@media(max-width:390px){#studioWorkspace .studio-switch{font-size:12px;min-height:58px}}`;
- document.head.append(css);
- const ws=document.createElement('div');ws.id='studioWorkspace';
- const nav=document.createElement('div');nav.className='studio-switcher';nav.setAttribute('role','tablist');
- const pages={};
- [['image','▧ استودیوی تصویر','تصویر'],['video','▶ استودیوی ویدئو','ویدئو'],['audio','♫ صدا و موسیقی','صدا و موسیقی']].forEach(([key,label,title])=>{
-  const b=document.createElement('button');b.type='button';b.className='studio-switch';b.textContent=label;b.setAttribute('role','tab');b.setAttribute('aria-selected','false');nav.append(b);
-  const p=document.createElement('section');p.className='studio-page';p.id='studio-'+key;p.setAttribute('role','tabpanel');
-  const h=document.createElement('h3');h.textContent='استودیوی '+title;p.append(h);
-  const actions=document.createElement('div');actions.className='studio-actions';const clear=document.createElement('button');clear.type='button';clear.className='clear-studio';clear.textContent='پاک‌کردن همه متن‌های این استودیو';actions.append(clear);p.append(actions);
-  clear.addEventListener('click',()=>clearPage(p));
-  b.addEventListener('click',()=>activate(key));pages[key]={page:p,button:b};ws.append(p);
- });
- const mods=[...wb.querySelectorAll('.media-module')], find=id=>mods.find(m=>m.querySelector('#'+id));
- const image=pages.image.page,video=pages.video.page,audio=pages.audio.page;
- const form=document.getElementById('mediaForm'),out=document.getElementById('mediaPrompt')?.closest('.panel');
- [form,out,document.getElementById('quickImageModule'),find('imageFileInput')].forEach(n=>{if(n)image.append(n)});
- [document.getElementById('localVideoGeneration'),find('videoStart')].forEach(n=>{if(n)video.append(n)});
- [find('ttsText'),document.getElementById('musicGenerationModule'),find('audioRecordStart')].forEach(n=>{if(n)audio.append(n)});
- const help=document.createElement('p');help.className='studio-help';help.textContent='برای نوشتن توضیحات، کادر «موضوع یا ایده» را پر کنید؛ سپس «ساخت پرامپت رسانه‌ای» را بزنید. متن نهایی در بخش «پرامپت آماده» دیده می‌شود. پاک‌کردن متن‌ها به حافظه، گفتگوها و پروژه‌ها دست نمی‌زند.';image.insertBefore(help,form||image.children[2]);
- const status=studio.querySelector('.panel.notice');if(status)ws.append(status);
- studio.insertBefore(nav,studio.querySelector('.media-grid'));studio.insertBefore(ws,studio.querySelector('.media-grid'));studio.querySelector('.media-grid')?.remove();wb.remove();
- function activate(k){Object.entries(pages).forEach(([n,x])=>{x.page.classList.toggle('active',n===k);x.button.setAttribute('aria-selected',String(n===k))})}
- function clearPage(p){
-  p.querySelectorAll('textarea,input[type=text],input:not([type]),input[type=search]').forEach(x=>{if(!x.disabled)x.value=''});
-  const o=p.querySelector('#mediaPrompt');if(o)o.textContent='پس از تکمیل فرم، پرامپت اینجا نمایش داده می‌شود.';
-  p.querySelectorAll('[id$=Status],[id$=status]').forEach(x=>x.textContent='');
-  const img=p.querySelector('#aiImagePreview');if(img){img.removeAttribute('src');img.hidden=true}
-  p.querySelectorAll('a.download-link').forEach(x=>{x.removeAttribute('href');x.hidden=true});
- }
- activate('image');
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  'use strict';
+  const workbench = document.querySelector('#studio .media-workbench');
+  if (!workbench || workbench.dataset.mraiTabbed === '1') return;
+
+  const modules = Array.from(workbench.querySelectorAll(':scope > .media-module'));
+  if (!modules.length) return;
+
+  const fa = (document.documentElement.lang || '').toLowerCase().startsWith('fa') ||
+             (document.documentElement.dir || '').toLowerCase() === 'rtl';
+  const labels = fa
+    ? {image:'تصویر', video:'ویدئو', audio:'صدا و موسیقی', clear:'پاک‌کردن همه متن‌ها',
+       hint:'هر استودیو جداگانه نمایش داده می‌شود. متن‌ها فقط با دکمه پاک‌کردن همین استودیو پاک می‌شوند.'}
+    : {image:'Image', video:'Video', audio:'Audio & Music', clear:'Clear all text',
+       hint:'Each studio is shown separately. Only text in this studio is cleared.'};
+
+  const style = document.createElement('style');
+  style.id = 'mrai-studio-tabs-style';
+  style.textContent = `
+    #studio .mrai-studio-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+    #studio .mrai-studio-tabs button{min-width:0;padding:12px 6px;border:1px solid rgba(87,223,189,.35);border-radius:12px;background:#0b2634;color:inherit;font-weight:700}
+    #studio .mrai-studio-tabs button[aria-selected="true"]{background:#57dfbd;color:#06232c;border-color:#57dfbd}
+    #studio .mrai-studio-panel[hidden]{display:none!important}
+    #studio .mrai-studio-panel{margin-top:12px}
+    #studio .mrai-studio-panel .media-module{margin:12px 0}
+    #studio .mrai-studio-panel .mrai-clear-row{display:flex;justify-content:flex-end;margin:8px 0 12px}
+    #studio .mrai-clear-all{border:1px solid rgba(215,189,120,.55);border-radius:10px;padding:9px 13px;background:transparent;color:inherit}
+    #studio .mrai-panel-hint{font-size:.9rem;margin:8px 0 12px}
+    @media(max-width:380px){#studio .mrai-studio-tabs{gap:5px}#studio .mrai-studio-tabs button{font-size:.84rem;padding:10px 3px}}
+  `;
+  document.head.append(style);
+
+  const tabs = document.createElement('div');
+  tabs.className = 'mrai-studio-tabs';
+  tabs.setAttribute('role','tablist');
+  tabs.setAttribute('aria-label', fa ? 'استودیوهای رسانه' : 'Media studios');
+
+  const panels = {};
+  const definitions = [
+    {key:'image', label:labels.image, ids:['quickImageModule'], tests:[/آماده‌سازی تصویر|image preparation/i]},
+    {key:'video', label:labels.video, ids:['localVideoGeneration'], tests:[/ضبط ویدئو|video recording/i]},
+    {key:'audio', label:labels.audio, ids:['musicGenerationModule'], tests:[/تبدیل متن به گفتار|text.to.speech/i,/ضبط و ذخیره فایل صوتی|record.*audio/i]}
+  ];
+
+  definitions.forEach((def, index) => {
+    const panel = document.createElement('section');
+    panel.className = 'mrai-studio-panel';
+    panel.id = `mrai-studio-${def.key}`;
+    panel.setAttribute('role','tabpanel');
+    panel.hidden = index !== 0;
+
+    const clearRow = document.createElement('div');
+    clearRow.className = 'mrai-clear-row';
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'mrai-clear-all';
+    clear.textContent = labels.clear;
+    clear.addEventListener('click', () => {
+      panel.querySelectorAll('textarea,input:not([type="file"]):not([type="checkbox"]):not([type="radio"])').forEach(el => {
+        el.value = '';
+        el.dispatchEvent(new Event('input',{bubbles:true}));
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      panel.querySelectorAll('input[type="checkbox"],input[type="radio"]').forEach(el => { el.checked = false; });
+      panel.querySelectorAll('[data-mrai-generated="1"]').forEach(el => el.remove());
+    });
+    clearRow.append(clear);
+    panel.append(clearRow);
+
+    const hint = document.createElement('p');
+    hint.className = 'muted mrai-panel-hint';
+    hint.textContent = labels.hint;
+    panel.append(hint);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = def.label;
+    button.setAttribute('role','tab');
+    button.setAttribute('aria-controls',panel.id);
+    button.setAttribute('aria-selected',index===0?'true':'false');
+    button.addEventListener('click', () => {
+      Object.entries(panels).forEach(([key,item]) => {
+        const active = key === def.key;
+        item.panel.hidden = !active;
+        item.button.setAttribute('aria-selected',active?'true':'false');
+      });
+    });
+    tabs.append(button);
+    panels[def.key] = {panel,button};
+    workbench.append(panel);
+  });
+
+  // Move existing modules, without cloning them: existing JS event listeners and IDs remain intact.
+  const assigned = new Set();
+  modules.forEach(module => {
+    const id = module.id || '';
+    const title = module.querySelector('h4')?.textContent || '';
+    let target = 'audio';
+    if (id === 'quickImageModule' || /آماده‌سازی تصویر|image preparation/i.test(title)) target = 'image';
+    else if (id === 'localVideoGeneration' || /ضبط ویدئو|video recording/i.test(title)) target = 'video';
+    else if (id === 'musicGenerationModule' || /گفتار|صدا|موسیقی|speech|audio|music/i.test(title)) target = 'audio';
+    panels[target].panel.append(module);
+    assigned.add(module);
+  });
+
+  // Add tabs immediately after the workbench introduction, before the studio panels.
+  const intro = workbench.querySelector(':scope > p');
+  if (intro) intro.insertAdjacentElement('afterend',tabs);
+  else workbench.prepend(tabs);
+  workbench.dataset.mraiTabbed = '1';
+
+  // The general prompt form remains available below the tabs; give it a clear-all action.
+  const promptForm = document.getElementById('mediaForm');
+  if (promptForm && !promptForm.querySelector('.mrai-clear-prompt')) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'mrai-clear-all mrai-clear-prompt';
+    clear.textContent = labels.clear;
+    clear.addEventListener('click', () => {
+      promptForm.querySelectorAll('textarea,input:not([type="file"]):not([type="checkbox"]):not([type="radio"])').forEach(el => {
+        el.value = '';
+        el.dispatchEvent(new Event('input',{bubbles:true}));
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      const result = document.getElementById('mediaPrompt');
+      if (result) result.textContent = fa ? 'پس از تکمیل فرم، پرامپت اینجا نمایش داده می‌شود.' : 'Complete the form to build a prompt.';
+    });
+    promptForm.append(clear);
+  }
 })();
