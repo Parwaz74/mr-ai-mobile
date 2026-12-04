@@ -2,6 +2,11 @@
    Keeps existing element IDs, forms, event handlers, storage and media workflows intact. */
 (() => {
   'use strict';
+  // Keep the visible version consistent without rewriting the main application HTML.
+  document.title = 'M.R AI — Version 0.10.17 — Studio interface repair';
+  const footer = document.querySelector('footer');
+  if (footer) footer.textContent = 'M.R AI • نسخه آزمایشی موبایل 0.10.17';
+
   const workbench = document.querySelector('#studio .media-workbench');
   if (!workbench || workbench.dataset.mraiTabbed === '1') return;
   const modules = Array.from(workbench.querySelectorAll(':scope > .media-module'));
@@ -9,9 +14,9 @@
   const fa = (document.documentElement.lang || '').toLowerCase().startsWith('fa') ||
              (document.documentElement.dir || '').toLowerCase() === 'rtl';
   const labels = fa
-    ? {image:'تصویر', video:'ویدئو', audio:'صدا و موسیقی', clear:'پاک‌کردن همه متن‌ها',
-       hint:'هر استودیو جداگانه نمایش داده می‌شود. متن‌ها فقط با دکمه پاک‌کردن همین استودیو پاک می‌شوند.'}
-    : {image:'Image', video:'Video', audio:'Audio & Music', clear:'Clear all text',
+    ? {image:'تصویر', video:'ویدئو', audio:'صدا و موسیقی', clear:'پاک‌کردن متن‌های این بخش',
+       hint:'هر استودیو جداگانه نمایش داده می‌شود. فقط متن‌های همین استودیو پاک می‌شوند.'}
+    : {image:'Image', video:'Video', audio:'Audio & Music', clear:'Clear this studio',
        hint:'Each studio is shown separately. Only text in this studio is cleared.'};
   const style = document.createElement('style');
   style.id = 'mrai-studio-tabs-style';
