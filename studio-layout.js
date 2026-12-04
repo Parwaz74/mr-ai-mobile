@@ -4,10 +4,8 @@
   'use strict';
   const workbench = document.querySelector('#studio .media-workbench');
   if (!workbench || workbench.dataset.mraiTabbed === '1') return;
-
   const modules = Array.from(workbench.querySelectorAll(':scope > .media-module'));
   if (!modules.length) return;
-
   const fa = (document.documentElement.lang || '').toLowerCase().startsWith('fa') ||
              (document.documentElement.dir || '').toLowerCase() === 'rtl';
   const labels = fa
@@ -15,7 +13,6 @@
        hint:'هر استودیو جداگانه نمایش داده می‌شود. متن‌ها فقط با دکمه پاک‌کردن همین استودیو پاک می‌شوند.'}
     : {image:'Image', video:'Video', audio:'Audio & Music', clear:'Clear all text',
        hint:'Each studio is shown separately. Only text in this studio is cleared.'};
-
   const style = document.createElement('style');
   style.id = 'mrai-studio-tabs-style';
   style.textContent = `
@@ -31,26 +28,22 @@
     @media(max-width:380px){#studio .mrai-studio-tabs{gap:5px}#studio .mrai-studio-tabs button{font-size:.84rem;padding:10px 3px}}
   `;
   document.head.append(style);
-
   const tabs = document.createElement('div');
   tabs.className = 'mrai-studio-tabs';
   tabs.setAttribute('role','tablist');
   tabs.setAttribute('aria-label', fa ? 'استودیوهای رسانه' : 'Media studios');
-
   const panels = {};
   const definitions = [
-    {key:'image', label:labels.image, ids:['quickImageModule'], tests:[/آماده‌سازی تصویر|image preparation/i]},
-    {key:'video', label:labels.video, ids:['localVideoGeneration'], tests:[/ضبط ویدئو|video recording/i]},
-    {key:'audio', label:labels.audio, ids:['musicGenerationModule'], tests:[/تبدیل متن به گفتار|text.to.speech/i,/ضبط و ذخیره فایل صوتی|record.*audio/i]}
+    {key:'image', label:labels.image},
+    {key:'video', label:labels.video},
+    {key:'audio', label:labels.audio}
   ];
-
   definitions.forEach((def, index) => {
     const panel = document.createElement('section');
     panel.className = 'mrai-studio-panel';
     panel.id = `mrai-studio-${def.key}`;
     panel.setAttribute('role','tabpanel');
     panel.hidden = index !== 0;
-
     const clearRow = document.createElement('div');
     clearRow.className = 'mrai-clear-row';
     const clear = document.createElement('button');
@@ -68,12 +61,10 @@
     });
     clearRow.append(clear);
     panel.append(clearRow);
-
     const hint = document.createElement('p');
     hint.className = 'muted mrai-panel-hint';
     hint.textContent = labels.hint;
     panel.append(hint);
-
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = def.label;
@@ -91,9 +82,6 @@
     panels[def.key] = {panel,button};
     workbench.append(panel);
   });
-
-  // Move existing modules, without cloning them: existing JS event listeners and IDs remain intact.
-  const assigned = new Set();
   modules.forEach(module => {
     const id = module.id || '';
     const title = module.querySelector('h4')?.textContent || '';
@@ -102,16 +90,11 @@
     else if (id === 'localVideoGeneration' || /ضبط ویدئو|video recording/i.test(title)) target = 'video';
     else if (id === 'musicGenerationModule' || /گفتار|صدا|موسیقی|speech|audio|music/i.test(title)) target = 'audio';
     panels[target].panel.append(module);
-    assigned.add(module);
   });
-
-  // Add tabs immediately after the workbench introduction, before the studio panels.
   const intro = workbench.querySelector(':scope > p');
   if (intro) intro.insertAdjacentElement('afterend',tabs);
   else workbench.prepend(tabs);
   workbench.dataset.mraiTabbed = '1';
-
-  // The general prompt form remains available below the tabs; give it a clear-all action.
   const promptForm = document.getElementById('mediaForm');
   if (promptForm && !promptForm.querySelector('.mrai-clear-prompt')) {
     const clear = document.createElement('button');
